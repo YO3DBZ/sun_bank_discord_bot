@@ -11,7 +11,7 @@ discord_user_created_bank =[]
 
 if not os.path.exists(FILENAME):
     with open(FILENAME, "w") as f:
-        json.dump([], f)
+        json.dump([no, tr], f)
 
 with open(FILENAME, "r") as f:
     discord_user_created_bank = json.load(f)
@@ -96,7 +96,7 @@ async def hello(ctx):
 @bot.command()
 async def create(ctx, *, bank_user):
     await ctx.send(f"creating bank account with {bank_user}")
-    if create_bank_account(bank_user):
+    if create_bank_account(bank_user, ctx.author):
         await ctx.send(f"Bank account created for {bank_user}")
     else:
         await ctx.send("Bank account creation failed")

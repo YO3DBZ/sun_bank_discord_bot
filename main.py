@@ -33,9 +33,22 @@ async def on_message(message):
         print("caca")
         await message.delete()
         await message.channel.send(f"{message.author.mention} -do not use bad words!")
+    if "!hello" in message.content.lower():
+        await message.delete()
     await bot.process_commands(message)  # do not remove
 
+@bot.command()
+async def hello(ctx):
+    await ctx.send(f"Hello, {ctx.author.name}")
 
+@bot.command()
+async def assing(ctx):
+    role = discord.utils.get(ctx.guild.roles, name="comunity member")
+    if role:
+        await ctx.author.add_roles(role)
+        await ctx.send(f"{ctx.author.mention} You are now a comunity member!")
+    else:
+        await ctx.send("role dosn't exist")
 
 
 #print("TOKEN:", TOKEN)

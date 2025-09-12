@@ -50,6 +50,15 @@ async def assing(ctx):
     else:
         await ctx.send("role dosn't exist")
 
+@bot.command()
+async def remove(ctx):
+    role = discord.utils.get(ctx.guild.roles, name="comunity member")
+    if role:
+        await ctx.author.remove_roles(role)
+        await ctx.send(f"{ctx.author.mention} You are no longer a comunity member!")
+    else:
+        await ctx.send("role dosn't exist")
+
 
 #print("TOKEN:", TOKEN)
 

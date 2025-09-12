@@ -3,14 +3,29 @@ from discord.ext import commands
 import logging
 from dotenv import load_dotenv
 import os
+import json
+import atexit
+
+FILENAME = "discord.json"
+discord_user_created_bank =[]
 
 #creating the bank account
-def create_bank_account(user):
+def create_bank_account(user, discord_user):
     print(f"Creating Bank Account for {user}")
+    for x in discord_user_created_bank:
+        if x == discord_user:
+            return False
+    #code that will make account
+
+    discord_user_created_bank.append(discord_user)
     return True
 
-
+def save_bank():
+    with open(FILENAME, "w") as f:
+        json.dump(discord_user_created_bank, f, indent=4)
 load_dotenv()
+
+#discord
 
 TOKEN = os.getenv('DISCORD_TOKEN')
 handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
@@ -77,5 +92,7 @@ async def create(ctx, *, bank_user):
 
 
 #print("TOKEN:", TOKEN)
+
+atexit.register(save_bank)
 
 bot.run(TOKEN, log_handler=handler, log_level=logging.DEBUG)

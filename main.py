@@ -4,6 +4,11 @@ import logging
 from dotenv import load_dotenv
 import os
 
+#creating the bank account
+def create_bank_account(user):
+    print(f"Creating Bank Account for {user}")
+    return True
+
 
 load_dotenv()
 
@@ -62,8 +67,13 @@ async def remove(ctx):
     else:
         await ctx.send("role dosn't exist")
 
-#@bot.command()
-#async def create(ctx):
+@bot.command()
+async def create(ctx, *, bank_user):
+    await ctx.send(f"creating bank account with {bank_user}")
+    if create_bank_account(bank_user) == True:
+        await ctx.send(f"Bank account created for {bank_user}")
+    else:
+        await ctx.send("Bank account creation failed")
 
 
 #print("TOKEN:", TOKEN)

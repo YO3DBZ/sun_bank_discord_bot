@@ -18,5 +18,11 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 @bot.event
 async def on_ready():
     print(f"We are redy to ga as in, {bot.user.name}")
+@bot.event
+async def on_member_join(member):
+    await member.send(f"Hello, {member.name}")
+
+
+#print("TOKEN:", TOKEN)
 
 bot.run(TOKEN, log_handler=handler, log_level=logging.DEBUG)

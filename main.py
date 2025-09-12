@@ -18,9 +18,20 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 @bot.event
 async def on_ready():
     print(f"We are redy to ga as in, {bot.user.name}")
+
 @bot.event
 async def on_member_join(member):
     await member.send(f"Hello, {member.name}")
+
+@bot.event
+async def on_message(message):
+    if message.author == bot.user:
+        return
+    if "caca" in message.content.lower():
+        await message.delete()
+        await message.channel.send(f"{message.author.mention} -do not use bad words!")
+
+    await bot.process_commands(message)#do not remove
 
 
 #print("TOKEN:", TOKEN)

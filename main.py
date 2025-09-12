@@ -49,28 +49,28 @@ async def on_member_join(member):
 async def hello(ctx):
     await ctx.send(f"Hello, {ctx.author.name}")
 
-@bot.command()
-async def assing(ctx):
-    role = discord.utils.get(ctx.guild.roles, name="comunity member")
-    if role:
-        await ctx.author.add_roles(role)
-        await ctx.send(f"{ctx.author.mention} You are now a comunity member!")
-    else:
-        await ctx.send("role dosn't exist")
+#@bot.command()
+#async def assing(ctx):
+#    role = discord.utils.get(ctx.guild.roles, name="comunity member")
+#    if role:
+#        await ctx.author.add_roles(role)
+#        await ctx.send(f"{ctx.author.mention} You are now a comunity member!")
+#    else:
+#        await ctx.send("role dosn't exist")
 
-@bot.command()
-async def remove(ctx):
-    role = discord.utils.get(ctx.guild.roles, name="comunity member")
-    if role:
-        await ctx.author.remove_roles(role)
-        await ctx.send(f"{ctx.author.mention} You are no longer a comunity member!")
-    else:
-        await ctx.send("role dosn't exist")
+#@bot.command()
+#async def remove(ctx):
+#    role = discord.utils.get(ctx.guild.roles, name="comunity member")
+#    if role:
+#        await ctx.author.remove_roles(role)
+#        await ctx.send(f"{ctx.author.mention} You are no longer a comunity member!")
+#    else:
+#        await ctx.send("role dosn't exist")
 
 @bot.command()
 async def create(ctx, *, bank_user):
     await ctx.send(f"creating bank account with {bank_user}")
-    if create_bank_account(bank_user) == True:
+    if create_bank_account(bank_user):
         await ctx.send(f"Bank account created for {bank_user}")
     else:
         await ctx.send("Bank account creation failed")

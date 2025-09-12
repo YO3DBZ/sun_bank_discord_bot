@@ -11,10 +11,10 @@ discord_user_created_bank =[]
 
 if not os.path.exists(FILENAME):
     with open(FILENAME, "w") as f:
-        json.dump([no, tr], f)
+        json.dump(["no", "tr"], f)
 
-with open(FILENAME, "r") as f:
-    discord_user_created_bank = json.load(f)
+with open(FILENAME, "r") as ye:
+    discord_user_created_bank = json.load(ye)
 
 #creating the bank account
 def create_bank_account(user, discord_user):

@@ -4,9 +4,20 @@ import logging
 from dotenv import load_dotenv
 import os
 import json
+import requests
+from sympy import false
 
+load_dotenv()
 
+#env variabiles
 BANK_FILE = os.getenv('BANK_FILE')
+SUNBANK_KEY = os.getenv('SUNBANK_KEY')
+TOKEN = os.getenv('DISCORD_TOKEN')
+API_BASE = os.getenv('API_BASE')
+
+
+
+balance = 100
 
 discord_user_created_bank =[]
 
@@ -28,22 +39,47 @@ def save_bank():
 
 #creating the bank account
 def create_bank_account(user, pw, discord_user):
+    status = False
     print(f"Creating Bank Account for {user}")
     for x in discord_user_created_bank:
         if x == str(discord_user.id):  # store by ID, not object
             print(f"Bank Account already exists for {discord_user}")
             return False
-    discord_user_created_bank.append(str(discord_user.id))
-    save_bank()  # save after change
-    return True
+    try:
+        response = requests.post(
+            f"{API_BASE}/createUser",
+            headers={"Content-Type": "application/json"},
+            json={
+                "username": user,
+                "password": pw,
+                "initialBalance": balance,
+                "apiKey": SUNBANK_KEY
+            }
+        )
+
+        # Parse JSON response
+        data = response.json()
+        print("Status:", response.status_code)
+        print("Response:", data)
+        if data["success"] == "False":
+            status = False
+        if data["success"] == "True":
+            status = True
+    except requests.exceptions.RequestException as error:
+            print("Error:", error)
+    if status==True:
+        discord_user_created_bank.append(str(discord_user.id))
+        save_bank()  # save after change
+        return True
+    if status==False:
+        return False
+    return False
 
 
 
-load_dotenv()
 
 #discord
 
-TOKEN = os.getenv('DISCORD_TOKEN')
 handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
 intents = discord.Intents.default()
 intents.messages = True
@@ -101,7 +137,7 @@ async def hello(ctx):
 @bot.command()
 async def create(ctx, bank_user: str, pw: str):
     await ctx.send(f"creating bank account with {bank_user}")
-    if create_bank_account(bank_user, pw, ctx.author):
+    if create_bank_account(bank_user, pw, ctx.author)==True:
         await ctx.send(f"Bank account created for {bank_user} with {pw} password")
     else:
         await ctx.send("Bank account creation failed plase contact administrator")

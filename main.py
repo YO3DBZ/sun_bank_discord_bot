@@ -61,19 +61,17 @@ def create_bank_account(user, pw, discord_user):
         data = response.json()
         print("Status:", response.status_code)
         print("Response:", data)
-        if data["success"] == "False":
+        if data["success"] == False:
             status = False
-        if data["success"] == "True":
+        if data["success"] == True:
             status = True
     except requests.exceptions.RequestException as error:
             print("Error:", error)
     if status==True:
         discord_user_created_bank.append(str(discord_user.id))
         save_bank()  # save after change
-        return True
-    if status==False:
-        return False
-    return False
+    print(status)
+    return status
 
 
 
@@ -140,7 +138,7 @@ async def create(ctx, bank_user: str, pw: str):
     if create_bank_account(bank_user, pw, ctx.author)==True:
         await ctx.send(f"Bank account created for {bank_user} with {pw} password")
     else:
-        await ctx.send("Bank account creation failed plase contact administrator")
+        await ctx.send("Bank account creation failed try changing username or try making the password at least 6 characters long (or if it dosn't work contact administerator)")
 
 
 #print("TOKEN:", TOKEN)

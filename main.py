@@ -38,13 +38,13 @@ def save_bank():
 
 
 #creating the bank account
-def create_bank_account(user, pw, discord_user):
+def create_bank_account(user, pw, discord_user, overide):
     print(f"Creating Bank Account for {user}")
-    for x in discord_user_created_bank:
-        if x == str(discord_user.id):
-            print(f"Bank account already exists for {discord_user}")
-            return False, {"message": "Bank Account already exists"}
-
+    if overide == False:
+        for x in discord_user_created_bank:
+            if x == str(discord_user.id):
+                print(f"Bank account already exists for {discord_user}")
+                return False, {"message": "Bank Account already exists"}
     try:
         response = requests.post(
             f"{API_BASE}/createUser",
@@ -133,7 +133,7 @@ async def hello(ctx):
 @bot.command()
 async def create(ctx, bank_user: str, pw: str):
     await ctx.send(f"creating bank account with {bank_user}")
-    success, data = create_bank_account(bank_user, pw, ctx.author)
+    success, data = create_bank_account(bank_user, pw, ctx.author, False)
     if success:
         await ctx.send(f"✅ {data['message']}")
     else:

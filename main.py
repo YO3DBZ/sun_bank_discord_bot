@@ -17,7 +17,7 @@ API_BASE = os.getenv('API_BASE')
 
 
 
-balance = 100
+default_balance = 100
 
 discord_user_created_bank =[]
 
@@ -52,7 +52,7 @@ def create_bank_account(user, pw, discord_user, overide):
             json={
                 "username": user,
                 "password": pw,
-                "initialBalance": balance,
+                "initialBalance": default_balance,
                 "apiKey": SUNBANK_KEY
             }
         )
@@ -71,7 +71,27 @@ def create_bank_account(user, pw, discord_user, overide):
         print("Error:", error)
         return False, {"message": str(error)}
 
-
+def get_balance(user):
+    print(f"Cecking ballance for {user}")
+    try:
+        response = requests.post(
+            f"{API_BASE}/checkBalance",
+            headers={"Content-Type": "application/json"},
+            json={
+                "username": user
+            }
+        )
+        if response.status_code == 200:
+            data = response.json()
+            print("Status:", response.status_code)
+            print("Response:", data)
+            if data.get("success") is True:
+                return f"The balance for the {user} is {data['balance']}"
+            else:
+                return data.get("message", "Unknown error")
+    except requests.exceptions.RequestException as error:
+        print("Error:", error)
+        return str(error)
 
 
 #discord
@@ -138,6 +158,11 @@ async def create(ctx, bank_user: str, pw: str):
         await ctx.send(f"✅ {data['message']}")
     else:
         await ctx.send(f"❌ {data['message']}")
+
+@bot.command()
+async def balance(ctx, bank_user: str):
+    result = get_balance(bank_user)
+    await ctx.send(f"{result}")
 
 #print("TOKEN:", TOKEN)
 

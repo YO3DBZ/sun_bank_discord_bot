@@ -3,22 +3,40 @@ from discord.ext import commands
 import logging
 from dotenv import load_dotenv
 import os
+import json
 
 
+BANK_FILE = "discord.json"
 
 discord_user_created_bank =[]
 
+def load_bank():
+    global discord_user_created_bank
+    try:
+        with open(BANK_FILE, "r") as f:
+            discord_user_created_bank = json.load(f)
+        print("Loaded bank data:", discord_user_created_bank)
+    except (FileNotFoundError, json.JSONDecodeError):
+        discord_user_created_bank = []
+        print("No existing bank data found, starting fresh.")
+
+def save_bank():
+    with open(BANK_FILE, "w") as f:
+        json.dump(discord_user_created_bank, f, indent=4)
+    print("Saved bank data:", discord_user_created_bank)
+
 
 #creating the bank account
-def create_bank_account(user, discord_user):
+def create_bank_account(user, pw, discord_user):
     print(f"Creating Bank Account for {user}")
     for x in discord_user_created_bank:
-        if x == discord_user:
+        if x == str(discord_user.id):  # store by ID, not object
             print(f"Bank Account already exists for {discord_user}")
             return False
-    #code that will make account
-    discord_user_created_bank.append(discord_user)
+    discord_user_created_bank.append(str(discord_user.id))
+    save_bank()  # save after change
     return True
+
 
 
 load_dotenv()
@@ -81,21 +99,16 @@ async def hello(ctx):
 #        await ctx.send("role dosn't exist")
 
 @bot.command()
-async def create(ctx, *, bank_user):
+async def create(ctx, bank_user: str, pw: str):
     await ctx.send(f"creating bank account with {bank_user}")
-    if create_bank_account(bank_user, ctx.author):
-        await ctx.send(f"Bank account created for {bank_user}")
+    if create_bank_account(bank_user, pw, ctx.author):
+        await ctx.send(f"Bank account created for {bank_user} with {pw} password")
     else:
         await ctx.send("Bank account creation failed plase contact administrator")
 
 
 #print("TOKEN:", TOKEN)
 
-@bot.command()
-async def add(ctx, num1: int, num2: int):
-    """Adds two numbers together"""
-    result = num1 + num2
-    await ctx.send(f"{num1} + {num2} = {result}")
 
-
+load_bank()
 bot.run(TOKEN, log_handler=handler, log_level=logging.DEBUG)

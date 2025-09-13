@@ -129,7 +129,7 @@ def refresh_balances():
     print("✅ Refreshed all balances from API")
 
 
-# discord
+#discord
 
 handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
 intents = discord.Intents.default()

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 import os
 import json
 import requests
-from sympy import false
+
 
 load_dotenv()
 
@@ -39,12 +39,12 @@ def save_bank():
 
 #creating the bank account
 def create_bank_account(user, pw, discord_user):
-    status = False
     print(f"Creating Bank Account for {user}")
     for x in discord_user_created_bank:
-        if x == str(discord_user.id):  # store by ID, not object
-            print(f"Bank Account already exists for {discord_user}")
-            return False
+        if x == str(discord_user.id):
+            print(f"Bank account already exists for {discord_user}")
+            return False, {"message": "Bank Account already exists"}
+
     try:
         response = requests.post(
             f"{API_BASE}/createUser",
@@ -56,22 +56,20 @@ def create_bank_account(user, pw, discord_user):
                 "apiKey": SUNBANK_KEY
             }
         )
-
-        # Parse JSON response
         data = response.json()
         print("Status:", response.status_code)
         print("Response:", data)
-        if data["success"] == False:
-            status = False
-        if data["success"] == True:
-            status = True
+
+        if data.get("success") is True:
+            discord_user_created_bank.append(str(discord_user.id))
+            print("Created Bank Account for", discord_user)
+            save_bank()
+            return True, data
+        else:
+            return False, data
     except requests.exceptions.RequestException as error:
-            print("Error:", error)
-    if status==True:
-        discord_user_created_bank.append(str(discord_user.id))
-        save_bank()  # save after change
-    print(status)
-    return status
+        print("Error:", error)
+        return False, {"message": str(error)}
 
 
 
@@ -135,11 +133,11 @@ async def hello(ctx):
 @bot.command()
 async def create(ctx, bank_user: str, pw: str):
     await ctx.send(f"creating bank account with {bank_user}")
-    if create_bank_account(bank_user, pw, ctx.author)==True:
-        await ctx.send(f"Bank account created for {bank_user} with {pw} password")
+    success, data = create_bank_account(bank_user, pw, ctx.author)
+    if success:
+        await ctx.send(f"✅ {data['message']}")
     else:
-        await ctx.send("Bank account creation failed try changing username or try making the password at least 6 characters long (or if it dosn't work contact administerator)")
-
+        await ctx.send(f"❌ {data['message']}")
 
 #print("TOKEN:", TOKEN)
 

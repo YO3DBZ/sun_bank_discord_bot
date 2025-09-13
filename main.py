@@ -6,7 +6,7 @@ import os
 import json
 
 
-BANK_FILE = "discord.json"
+BANK_FILE = os.getenv('BANK_FILE')
 
 discord_user_created_bank =[]
 

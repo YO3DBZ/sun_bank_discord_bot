@@ -3,35 +3,22 @@ from discord.ext import commands
 import logging
 from dotenv import load_dotenv
 import os
-import json
-import atexit
 
-FILENAME = "discord.json"
+
+
 discord_user_created_bank =[]
 
-if not os.path.exists(FILENAME):
-    with open(FILENAME, "w") as f:
-        json.dump(["no", "tr"], f)
-
-with open(FILENAME, "r") as ye:
-    discord_user_created_bank = json.load(ye)
 
 #creating the bank account
 def create_bank_account(user, discord_user):
     print(f"Creating Bank Account for {user}")
     for x in discord_user_created_bank:
         if x == discord_user:
+            print(f"Bank Account already exists for {discord_user}")
             return False
     #code that will make account
-
     discord_user_created_bank.append(discord_user)
     return True
-
-def save_bank():
-    with open(FILENAME, "w") as f:
-        json.dump(discord_user_created_bank, f, indent=4)
-
-
 
 
 load_dotenv()
@@ -52,9 +39,9 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 async def on_ready():
     print(f"We are redy to go as in, {bot.user.name}")
 
-@bot.event
-async def on_member_join(member):
-    await member.send(f"Hello, {member.name}")
+#@bot.event
+#async def on_member_join(member):
+#    await member.send(f"Hello, {member.name}")
 
 #@bot.event
 #async def on_message(message):
@@ -99,11 +86,16 @@ async def create(ctx, *, bank_user):
     if create_bank_account(bank_user, ctx.author):
         await ctx.send(f"Bank account created for {bank_user}")
     else:
-        await ctx.send("Bank account creation failed")
+        await ctx.send("Bank account creation failed plase contact administrator")
 
 
 #print("TOKEN:", TOKEN)
 
-atexit.register(save_bank)
+@bot.command()
+async def add(ctx, num1: int, num2: int):
+    """Adds two numbers together"""
+    result = num1 + num2
+    await ctx.send(f"{num1} + {num2} = {result}")
+
 
 bot.run(TOKEN, log_handler=handler, log_level=logging.DEBUG)

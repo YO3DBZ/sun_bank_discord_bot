@@ -148,6 +148,18 @@ def autenticate(username:str, password:str):
         print("Error:", error)
         return False
 
+def claim_user(discord_id, username, password):
+    global discord_user_created_bank
+    if autenticate(username, password) is True:
+        discord_user_created_bank.append({
+            "discord_id": str(discord_id),
+            "username": username,
+            "balance": default_balance
+        })
+        save_bank()
+        return True
+    else:
+        return False
 
 #discord
 
@@ -212,6 +224,14 @@ async def refresh(ctx):
     await ctx.send("🔄 Refreshing all balances from the API...")
     refresh_balances()
     await ctx.send("✅ Balances updated!")
+
+@bot.command()
+async def claim(ctx, bank_user: str, pw: str):
+    await ctx.send(f"Claiming {bank_user}")
+    if claim_user(ctx.author,bank_user, pw) is False:
+        await ctx.send(f"Failed to claim {bank_user}")
+    else:
+        await ctx.send(f"Successfully claimed {bank_user}")
 
 #print("TOKEN:", TOKEN)
 

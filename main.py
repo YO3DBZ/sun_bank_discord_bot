@@ -129,17 +129,20 @@ def refresh_balances():
     save_bank()
     print("✅ Refreshed all balances from API")
 
-def autenticate(username, password):
+def autenticate(username:str, password:str):
     try:
         response = requests.post(
-            f"{API_BASE}/auth",
+            f"{API_BASE}/authenticateUser",
             headers={"Content-Type": "application/json"},
             json={"username": username, "password": password}
         )
         data = response.json()
         if data.get("success"):
+            print(f"Authentication successful {username}")
             return True
         else:
+            print(f"Authentication failed {username}")
+            print(response.json())
             return False
     except requests.exceptions.RequestException as error:
         print("Error:", error)

@@ -37,7 +37,6 @@ def save_bank():
         json.dump(discord_user_created_bank, f, indent=4)
     print("Saved bank data:", discord_user_created_bank)
 
-
 #creating the bank account
 def create_bank_account(user, pw, discord_user, override):
     print(f"Creating Bank Account for {user}")
@@ -75,7 +74,7 @@ def create_bank_account(user, pw, discord_user, override):
         print("Error:", error)
         return False, {"message": str(error)}
 
-def get_balance(user):
+def get_balance(user, number_only):
     print(f"Cecking ballance for {user}")
     try:
         response = requests.post(
@@ -89,8 +88,10 @@ def get_balance(user):
             data = response.json()
             print("Status:", response.status_code)
             print("Response:", data)
-            if data.get("success") is True:
+            if data.get("success") is True and number_only is False:
                 return f"The balance for the {user} is {data['balance']}"
+            elif data.get("success") is True and number_only is True:
+                return data["balance"]
             else:
                 return data.get("message", "Unknown error")
     except requests.exceptions.RequestException as error:
@@ -128,6 +129,37 @@ def refresh_balances():
     save_bank()
     print("✅ Refreshed all balances from API")
 
+def autenticate(username:str, password:str):
+    try:
+        response = requests.post(
+            f"{API_BASE}/authenticateUser",
+            headers={"Content-Type": "application/json"},
+            json={"username": username, "password": password}
+        )
+        data = response.json()
+        if data.get("success"):
+            print(f"Authentication successful {username}")
+            return True
+        else:
+            print(f"Authentication failed {username}")
+            print(response.json())
+            return False
+    except requests.exceptions.RequestException as error:
+        print("Error:", error)
+        return False
+
+def claim_user(discord_id, username, password):
+    global discord_user_created_bank
+    if autenticate(username, password) is True:
+        discord_user_created_bank.append({
+            "discord_id": str(discord_id),
+            "username": username,
+            "balance": default_balance
+        })
+        save_bank()
+        return True
+    else:
+        return False
 
 #discord
 
@@ -165,7 +197,7 @@ async def create(ctx, bank_user: str, pw: str):
 
 @bot.command()
 async def balance(ctx, *, bank_user: str):
-    result = get_balance(bank_user)
+    result = get_balance(bank_user, False)
     await ctx.send(f"{result}")
 
 @bot.command()
@@ -192,6 +224,14 @@ async def refresh(ctx):
     await ctx.send("🔄 Refreshing all balances from the API...")
     refresh_balances()
     await ctx.send("✅ Balances updated!")
+
+@bot.command()
+async def claim(ctx, bank_user: str, pw: str):
+    await ctx.send(f"Claiming {bank_user}")
+    if claim_user(ctx.author.id,bank_user, pw) is False:
+        await ctx.send(f"Failed to claim {bank_user}")
+    else:
+        await ctx.send(f"Successfully claimed {bank_user}")
 
 #print("TOKEN:", TOKEN)
 

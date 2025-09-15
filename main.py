@@ -37,7 +37,6 @@ def save_bank():
         json.dump(discord_user_created_bank, f, indent=4)
     print("Saved bank data:", discord_user_created_bank)
 
-
 #creating the bank account
 def create_bank_account(user, pw, discord_user, override):
     print(f"Creating Bank Account for {user}")
@@ -75,7 +74,7 @@ def create_bank_account(user, pw, discord_user, override):
         print("Error:", error)
         return False, {"message": str(error)}
 
-def get_balance(user):
+def get_balance(user, number_only):
     print(f"Cecking ballance for {user}")
     try:
         response = requests.post(
@@ -89,8 +88,10 @@ def get_balance(user):
             data = response.json()
             print("Status:", response.status_code)
             print("Response:", data)
-            if data.get("success") is True:
+            if data.get("success") is True and number_only is False:
                 return f"The balance for the {user} is {data['balance']}"
+            elif data.get("success") is True and number_only is True:
+                return data["balance"]
             else:
                 return data.get("message", "Unknown error")
     except requests.exceptions.RequestException as error:
@@ -127,6 +128,7 @@ def refresh_balances():
             print(f"Error refreshing balance for {username}: {error}")
     save_bank()
     print("✅ Refreshed all balances from API")
+
 
 
 #discord

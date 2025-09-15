@@ -167,7 +167,7 @@ async def create(ctx, bank_user: str, pw: str):
 
 @bot.command()
 async def balance(ctx, *, bank_user: str):
-    result = get_balance(bank_user)
+    result = get_balance(bank_user, False)
     await ctx.send(f"{result}")
 
 @bot.command()

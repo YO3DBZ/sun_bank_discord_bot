@@ -228,7 +228,7 @@ async def refresh(ctx):
 @bot.command()
 async def claim(ctx, bank_user: str, pw: str):
     await ctx.send(f"Claiming {bank_user}")
-    if claim_user(ctx.author,bank_user, pw) is False:
+    if claim_user(ctx.author.id,bank_user, pw) is False:
         await ctx.send(f"Failed to claim {bank_user}")
     else:
         await ctx.send(f"Successfully claimed {bank_user}")

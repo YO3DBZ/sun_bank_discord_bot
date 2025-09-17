@@ -126,7 +126,7 @@ def refresh_balances():
                     entry["balance"] = data["balance"]
         except requests.exceptions.RequestException as error:
             print(f"Error refreshing balance for {username}: {error}")
-    save_bank()
+    #save_bank()
     print("✅ Refreshed all balances from API")
 
 def autenticate(username:str, password:str):
@@ -172,6 +172,7 @@ intents.dm_messages = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
+bot.remove_command("help")
 
 @tasks.loop(hours=1)
 async def auto_refresh():
@@ -232,6 +233,76 @@ async def claim(ctx, bank_user: str, pw: str):
         await ctx.send(f"Failed to claim {bank_user}")
     else:
         await ctx.send(f"Successfully claimed {bank_user}")
+
+
+@bot.command()
+async def help(ctx):
+    """Shows all available commands and their usage"""
+    embed = discord.Embed(
+        title="📖 Banking Bot Help",
+        description="Here are the available commands:",
+        color=discord.Color.gold()
+    )
+
+    embed.add_field(
+        name="👋 !hello",
+        value="Greets you back.",
+        inline=False
+    )
+    embed.add_field(
+        name="🏦 !create <username> <password>",
+        value="Creates a new bank account and links it to your Discord.",
+        inline=False
+    )
+    embed.add_field(
+        name="💰 !balance <username>",
+        value="Checks the balance of a given bank account.",
+        inline=False
+    )
+    embed.add_field(
+        name="🏆 !leaderboard",
+        value="Shows the top 10 richest users.",
+        inline=False
+    )
+    embed.add_field(
+        name="🔄 !refresh (Admin only)",
+        value="Refreshes all balances from the API immediately.",
+        inline=False
+    )
+    embed.add_field(
+        name="📌 !claim <username> <password>",
+        value="Links an existing Sun Bank account to your Discord account.",
+        inline=False
+    )
+
+    await ctx.send(embed=embed)
+
+
+# Optional: Handle unknown commands gracefully
+@bot.event
+async def on_command_error(ctx, error):
+    if isinstance(error, CommandNotFound):
+        await ctx.send("❌ Unknown command. Type `!help` to see available commands.")
+    else:
+        raise error
+
+@bot.event
+async def on_member_join(member):
+    """Send a DM to new members when they join the server"""
+    try:
+        # Customize this message as you like
+        welcome_message = (
+            f"👋 Hey {member.name}, welcome to **{member.guild.name}**!\n\n"
+            "Here are some things you can do:\n"
+            "• Use `!create <username> <password>` to open a new bank account 💳\n"
+            "• Use `!balance <username>` to check your balance 💰\n"
+            "• Use `!leaderboard` to see the richest members 🏆\n\n"
+            "Type `!help` to see all commands."
+        )
+        await member.send(welcome_message)
+        print(f"✅ Sent welcome DM to {member.name}")
+    except discord.Forbidden:
+        print(f"❌ Could not send DM to {member.name} (they may have DMs disabled).")
 
 #print("TOKEN:", TOKEN)
 

@@ -185,6 +185,10 @@ bot.remove_command("help")
 async def auto_refresh():
     refresh_balances()
 
+@tasks.loop(hours=12)
+async def save_bank_list():
+    save_bank()
+
 @bot.event
 async def on_ready():
     print(f"We are redy to go as in, {bot.user.name}")

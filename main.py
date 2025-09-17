@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 import os
 import json
 import requests
+import signal
+import sys
 
 
 load_dotenv()
@@ -21,6 +23,11 @@ API_BASE = os.getenv('API_BASE')
 default_balance = 100
 
 discord_user_created_bank =[]
+
+def handle_exit(sig, frame):
+    print("\n🛑 Shutting down... saving bank data.")
+    save_bank()
+    sys.exit(0)
 
 def load_bank():
     global discord_user_created_bank
@@ -234,7 +241,6 @@ async def claim(ctx, bank_user: str, pw: str):
     else:
         await ctx.send(f"Successfully claimed {bank_user}")
 
-
 @bot.command()
 async def help(ctx):
     """Shows all available commands and their usage"""
@@ -277,7 +283,6 @@ async def help(ctx):
 
     await ctx.send(embed=embed)
 
-
 # Optional: Handle unknown commands gracefully
 @bot.event
 async def on_command_error(ctx, error):
@@ -306,6 +311,8 @@ async def on_member_join(member):
 
 #print("TOKEN:", TOKEN)
 
+signal.signal(signal.SIGINT, handle_exit)
+signal.signal(signal.SIGTERM, handle_exit)
 
 load_bank()
 bot.run(TOKEN, log_handler=handler, log_level=logging.DEBUG)
